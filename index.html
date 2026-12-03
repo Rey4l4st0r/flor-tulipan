@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti</title>
+
+  <!-- Tipografías: manuscrita para la frase y serif clásica para la carta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Colores (cámbialos aquí) ---------- */
+    :root {
+      --noche-1: #0b1330;
+      --noche-2: #18224d;
+      --magenta: #a63a78;
+      --magenta-oscuro: #6f2253;
+      --magenta-claro: #cf6fa6;
+      --crema: #f3e9d2;
+      --dorado: #cfae6e;
+      --verde: #4f7d5c;
+      --tinta: #3b2a3b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {  
+      min-height: 100dvh;
+      background: radial-gradient(ellipse at 50% 20%, var(--noche-2), var(--noche-1) 70%);
+      color: var(--crema);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Pantalla 1: frase + botón ---------- */
+    .intro {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .intro.salir {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+
+    .frase {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      line-height: 1.3;
+      max-width: 22ch;
+      color: var(--crema);
+      opacity: 0;
+      animation: aparecer 2.8s ease 0.4s forwards;
+    }
+
+    .boton {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--crema);
+      background: transparent;
+      border: 1px solid var(--dorado);
+      border-radius: 999px;
+      padding: 0.8rem 2.4rem;
+      cursor: pointer;
+      transition: background 0.4s ease, color 0.4s ease, transform 0.2s ease;
+    }
+    .boton:hover, .boton:focus-visible {
+      background: var(--dorado);
+      color: var(--noche-1);
+      outline: none;
+    }
+    .boton:active { transform: scale(0.97); }
+
+    .intro .boton {
+      opacity: 0;
+      animation: aparecer 2s ease 2.4s forwards;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Pantalla 2: la flor ---------- */
+    .escena {
+      display: none;
+      min-height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem 1rem 2rem;
+    }
+    .escena.visible { display: flex; }
+
+    .flor {
+      width: min(80vw, 340px);
+      height: auto;
+      max-height: 58dvh;
+      overflow: visible;
+    }
+
+    /* Tallo: se dibuja de abajo hacia arriba */
+    .tallo {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 2.2s ease-in-out;
+    }
+    .bloom .tallo { stroke-dashoffset: 0; }
+
+    /* Hojas: crecen desde su base */
+    .hoja {
+      transform: scale(0);
+      transition: transform 1.6s cubic-bezier(0.3, 0.8, 0.3, 1) 1.1s;
+    }
+    .bloom .hoja { transform: scale(1); }
+
+    /* Brillo suave detrás de la flor */
+    .brillo {
+      opacity: 0;
+      transition: opacity 3s ease 3.6s;
+    }
+    .bloom .brillo { opacity: 0.55; }
+
+    /* Cabeza de la flor: aparece como capullo cerrado */
+    .cabeza {
+      opacity: 0;
+      transform: scale(0.6);
+      transform-origin: 150px 235px;
+      transition: opacity 1s ease 1.9s, transform 1.2s ease 1.9s;
+    }
+    .bloom .cabeza { opacity: 1; transform: scale(1); }
+
+    /* Pétalos: cerrados al inicio, se abren después */
+    .petalo {
+      transform-origin: 150px 235px;
+      transition: transform 2.8s cubic-bezier(0.3, 0.7, 0.2, 1) 2.7s;
+    }
+    .p-fondo-izq    { transform: translateX(-10px) rotate(12deg); }
+    .p-fondo-der    { transform: translateX(10px)  rotate(-12deg); }
+    .p-frente-izq   { transform: translateX(-5px)  rotate(5deg); }
+    .p-frente-der   { transform: translateX(5px)   rotate(-5deg); }
+    .p-centro       { transform: scale(0.94, 0.98); }
+
+    .bloom .p-fondo-izq  { transform: translateX(-10px) rotate(-34deg); }
+    .bloom .p-fondo-der  { transform: translateX(10px)  rotate(34deg); }
+    .bloom .p-frente-izq { transform: translateX(-5px)  rotate(-15deg); }
+    .bloom .p-frente-der { transform: translateX(5px)   rotate(15deg); }
+    .bloom .p-centro     { transform: scale(1, 1); }
+
+    /* ---------- Sobre + botón de reiniciar ---------- */
+    .zona-sobre {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.6s ease;
+    }
+    .zona-sobre.visible { opacity: 1; pointer-events: auto; }
+
+    .sobre {
+      position: relative;
+      width: 150px;
+      height: 100px;
+      border: none;
+      border-radius: 6px;
+      background: #e9dcc0;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      animation: latido 2.6s ease-in-out infinite;
+    }
+    .sobre::before { /* solapa */
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 6px 6px 0 0;
+      background: #d8c8a5;
+      clip-path: polygon(0 0, 100% 0, 50% 62%);
+    }
+    .sobre::after { /* sello */
+      content: "♥";
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      font-size: 16px;
+      border-radius: 50%;
+      color: var(--crema);
+      background: var(--magenta);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    @keyframes latido {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-5px); }
+    }
+
+    .pista {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--dorado);
+    }
+
+    .boton-suave {
+      font-size: 0.95rem;
+      padding: 0.55rem 1.6rem;
+      border-color: rgba(207, 174, 110, 0.5);
+      color: rgba(243, 233, 210, 0.8);
+    }
+
+    /* ---------- La carta ---------- */
+    .carta-fondo {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      background: rgba(5, 8, 22, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      z-index: 10;
+    }
+    .carta-fondo.abierta { opacity: 1; pointer-events: auto; }
+
+    .carta {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 2rem 1.6rem 1.6rem;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f6edd8, #ecdfc2);
+      color: var(--tinta);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transform: translateY(40px) scale(0.96);
+      transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .carta-fondo.abierta .carta { transform: translateY(0) scale(1); }
+
+    .carta .para {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.2rem;
+      color: var(--magenta-oscuro);
+      margin-bottom: 1rem;
+    }
+    .carta p {
+      font-size: 1.3rem;
+      line-height: 1.55;
+      margin-bottom: 0.9rem;
+    }
+    .carta .firma {
+      font-family: "Great Vibes", cursive;
+      font-size: 1.9rem;
+      text-align: right;
+      color: var(--magenta-oscuro);
+      margin-top: 1.2rem;
+    }
+    .carta .boton {
+      display: block;
+      margin: 1.4rem auto 0;
+      color: var(--magenta-oscuro);
+      border-color: var(--magenta-oscuro);
+      font-size: 1rem;
+      padding: 0.6rem 1.8rem;
+    }
+    .carta .boton:hover, .carta .boton:focus-visible {
+      background: var(--magenta-oscuro);
+      color: var(--crema);
+    }
+
+    /* Respeta a quien prefiere menos animaciones */
+
+/* ---------- Fondo de círculos translúcidos ---------- */
+.burbujas {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.burbujas span {
+  position: absolute;
+  bottom: -180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%,
+              rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  animation: subir linear infinite;
+}
+@keyframes subir {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translate(var(--dx), -125vh); opacity: 0; }
+}
+
+/* El contenido queda por encima de los círculos */
+.intro, .escena { position: relative; z-index: 1; }
+
+/* ---------- Pasto ---------- */
+.brizna {
+  scale: 1 0;                               /* empieza sin crecer */
+  transition: scale 1.5s ease;
+  animation: mecer 4s ease-in-out infinite alternate;
+}
+.bloom .brizna { scale: 1 1; }              /* crece al florecer */
+@keyframes mecer {
+  from { rotate: -2.5deg; }
+  to   { rotate: 2.5deg; }
+}
+ @media (prefers-reduced-motion: reduce) {
+.sobre { animation: none; }
+}
+  </style>
+</head>
+<body>
+<!-- Círculos de fondo (los crea el JavaScript) -->
+<div class="burbujas" id="burbujas"></div>
+  <!-- ================= PANTALLA 1 ================= -->
+  <section class="intro" id="intro">
+    <p class="frase" id="frase"></p>
+    <button class="boton" id="btnFlorecer" type="button">Florecer</button>
+  </section>
+
+  <!-- ================= PANTALLA 2 ================= -->
+  <section class="escena" id="escena">
+
+    <!-- Tulipán dibujado con SVG (se anima con CSS) -->
+    <svg class="flor" id="flor" viewBox="0 0 300 520" aria-label="Un tulipán floreciendo" role="img">
+      <defs>
+        <linearGradient id="gFrente" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#a63a78"/>
+          <stop offset="1" stop-color="#d27fb0"/>
+        </linearGradient>
+        <linearGradient id="gFondo" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#6f2253"/>
+          <stop offset="1" stop-color="#a63a78"/>
+        </linearGradient>
+        <linearGradient id="gHoja" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#3b6347"/>
+          <stop offset="1" stop-color="#5f9070"/>
+        </linearGradient>
+        <radialGradient id="gBrillo">
+          <stop offset="0" stop-color="#cf6fa6" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#cf6fa6" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Brillo detrás -->
+      <circle class="brillo" cx="150" cy="190" r="150" fill="url(#gBrillo)"/>
+
+      <!-- Hojas -->
+      <path class="hoja" style="transform-origin:150px 445px"
+            d="M150 445 C108 436 78 386 68 330 C110 346 146 388 150 445 Z" fill="url(#gHoja)"/>
+      <path class="hoja" style="transform-origin:150px 425px"
+            d="M150 425 C192 416 222 366 232 310 C190 326 154 368 150 425 Z" fill="url(#gHoja)"/>
+
+      <!-- Tallo -->
+      <path class="tallo" pathLength="1" d="M150 490 C150 410 148 310 150 240"
+            fill="none" stroke="#4f7d5c" stroke-width="7" stroke-linecap="round"/>
+
+      <!-- Flor (de atrás hacia adelante) -->
+      <g class="cabeza">
+        <path class="petalo p-fondo-izq"
+              d="M150 235 C112 215 108 155 142 115 Q150 107 158 115 C192 155 188 215 150 235 Z" fill="url(#gFondo)"/>
+        <path class="petalo p-fondo-der"
+              d="M150 235 C112 215 108 155 142 115 Q150 107 158 115 C192 155 188 215 150 235 Z" fill="url(#gFondo)"/>
+        <path class="petalo p-frente-izq"
+              d="M150 235 C112 215 108 155 142 115 Q150 107 158 115 C192 155 188 215 150 235 Z" fill="url(#gFrente)" opacity="0.95"/>
+        <path class="petalo p-frente-der"
+              d="M150 235 C112 215 108 155 142 115 Q150 107 158 115 C192 155 188 215 150 235 Z" fill="url(#gFrente)" opacity="0.95"/>
+        <path class="petalo p-centro"
+              d="M150 235 C114 216 111 160 144 122 Q150 115 156 122 C189 160 186 216 150 235 Z" fill="url(#gFrente)"/>
+      </g>
+      <!-- Pasto (lo genera el JavaScript) -->
+<g id="cesped"></g>
+    </svg>
+
+    <!-- Sobre y botón de volver -->
+    <div class="zona-sobre" id="zonaSobre">
+      <button class="sobre" id="btnSobre" type="button" aria-label="Abrir la carta"></button>
+      <p class="pista">Toca el sobre</p>
+      <button class="boton boton-suave" id="btnReiniciar" type="button">Volver a florecer</button>
+    </div>
+  </section>
+
+  <!-- ================= CARTA ================= -->
+  <div class="carta-fondo" id="cartaFondo" role="dialog" aria-modal="true" aria-label="Carta">
+    <article class="carta">
+      <h2 class="para" id="cartaPara"></h2>
+      <div id="cartaTexto"></div>
+      <p class="firma" id="cartaFirma"></p>
+      <button class="boton" id="btnCerrar" type="button">Cerrar</button>
+    </article>
+  </div>
+
+  <script>
+    /* =====================================================
+       TEXTOS: cambia solo esta parte para personalizar
+       ===================================================== */
+    const CONFIG = {
+      frase: "Quisiera poder expresarte mis sentimientos...",
+      nombre: "Alguien especial",
+      carta: [
+        "Hay cosas que no caben en una conversación, así que quise convertirlas en una flor.",
+        "Gracias por la forma en que haces más ligero cualquier día, y por esa manera tuya de hacerme sonreír sin darte cuenta.",
+        "Esta flor no se marchita: florece cada vez que quieras volver a verla."
+      ],
+      firma: "Con cariño"
+    };
+
+    /* ---------- Referencias ---------- */
+    const $ = (id) => document.getElementById(id);
+    const intro = $("intro"), escena = $("escena"), flor = $("flor");
+    const zonaSobre = $("zonaSobre"), cartaFondo = $("cartaFondo");
+
+    /* ---------- Rellenar textos ---------- */
+    $("frase").textContent = CONFIG.frase;
+    $("cartaPara").textContent = "Para: " + CONFIG.nombre;
+    $("cartaFirma").textContent = CONFIG.firma;
+    CONFIG.carta.forEach((texto) => {
+      const p = document.createElement("p");
+      p.textContent = texto;
+      $("cartaTexto").appendChild(p);
+    });
+
+    let temporizador = null;
+
+    /* ---------- Florecer ---------- */
+    $("btnFlorecer").addEventListener("click", () => {
+      intro.classList.add("salir");
+
+      setTimeout(() => {
+        intro.style.display = "none";
+        escena.classList.add("visible");
+        void escena.offsetWidth;            // fuerza a reiniciar las animaciones
+        flor.classList.add("bloom");
+
+        // El sobre aparece cuando la flor termina de abrirse
+        temporizador = setTimeout(() => zonaSobre.classList.add("visible"), 6200);
+      }, 1000);
+    });
+
+    /* ---------- Abrir y cerrar la carta ---------- */
+    $("btnSobre").addEventListener("click", () => cartaFondo.classList.add("abierta"));
+    $("btnCerrar").addEventListener("click", () => cartaFondo.classList.remove("abierta"));
+    cartaFondo.addEventListener("click", (e) => {
+      if (e.target === cartaFondo) cartaFondo.classList.remove("abierta");
+    });
+
+    /* ---------- Volver a florecer ---------- */
+    $("btnReiniciar").addEventListener("click", () => {
+      clearTimeout(temporizador);
+      cartaFondo.classList.remove("abierta");
+      zonaSobre.classList.remove("visible");
+      flor.classList.remove("bloom");
+      escena.classList.remove("visible");
+
+      intro.style.display = "";
+      void intro.offsetWidth;
+      intro.classList.remove("salir");
+    });
+/* ---------- Círculos flotando de fondo ---------- */
+const contBurbujas = $("burbujas");
+for (let i = 0; i < 16; i++) {
+  const b = document.createElement("span");
+  const tam = 20 + Math.random() * 120;
+  b.style.width = b.style.height = tam + "px";
+  b.style.left = Math.random() * 100 + "%";
+  b.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+  b.style.animationDuration = (22 + Math.random() * 28) + "s";
+  b.style.animationDelay = (-Math.random() * 40) + "s";
+  contBurbujas.appendChild(b);
+}
+
+/* ---------- Pasto alrededor del tulipán ---------- */
+const cesped = $("cesped");
+const NS = "http://www.w3.org/2000/svg";
+const verdes = ["#2f5240", "#3b6347", "#4f7d5c", "#5f9070"];
+const base = 514;
+
+// Sombra de tierra bajo el pasto
+const suelo = document.createElementNS(NS, "ellipse");
+suelo.setAttribute("cx", 150);
+suelo.setAttribute("cy", base - 2);
+suelo.setAttribute("rx", 140);
+suelo.setAttribute("ry", 12);
+suelo.setAttribute("fill", "#1f3a2c");
+suelo.setAttribute("opacity", "0.55");
+cesped.appendChild(suelo);
+
+// Briznas de pasto: las más altas se dibujan primero (quedan atrás)
+const briznas = [];
+for (let i = 0; i < 46; i++) {
+  briznas.push({
+    x: 20 + Math.random() * 260,
+    h: 28 + Math.random() * 42,
+    lean: (Math.random() - 0.5) * 26
+  });
+}
+briznas.sort((a, b) => b.h - a.h);
+
+briznas.forEach(({ x, h, lean }) => {
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d",
+    `M${x - 3.5} ${base} Q${x - 1 + lean * 0.3} ${base - h * 0.55} ${x + lean} ${base - h} ` +
+    `Q${x + 2 + lean * 0.3} ${base - h * 0.5} ${x + 3.5} ${base} Z`);
+  p.setAttribute("fill", verdes[Math.floor(Math.random() * verdes.length)]);
+  p.setAttribute("class", "brizna");
+  p.style.transformOrigin = `${x}px ${base}px`;
+  p.style.transitionDelay = (1.8 + Math.random() * 2) + "s";
+  p.style.animationDelay = (-Math.random() * 4) + "s";
+  cesped.appendChild(p);
+});
+  </script>
+</body>
+</html>
